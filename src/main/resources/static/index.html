@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de incidencias</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+    <h1>Gestión de incidencias</h1>
+
+    <section aria-labelledby="titulo-listado">
+        <div class="cabecera">
+            <h2 id="titulo-listado">Incidencias</h2>
+            <label>
+                Estado
+                <select id="filtro-estado">
+                    <option value="">Todos</option>
+                    <option value="ABIERTA">Abierta</option>
+                    <option value="EN_CURSO">En curso</option>
+                    <option value="CERRADA">Cerrada</option>
+                </select>
+            </label>
+        </div>
+
+        <p id="error-listado" class="error" role="alert" hidden></p>
+
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Título</th>
+                <th scope="col">Prioridad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Asignada a</th>
+                <th scope="col">Creada</th>
+            </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+        </table>
+        <p id="estado-listado" class="aviso" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="titulo-form">
+        <h2 id="titulo-form">Nueva incidencia</h2>
+        <form id="form-incidencia" novalidate>
+            <label for="titulo">Título *</label>
+            <input id="titulo" name="titulo" required maxlength="100" autocomplete="off">
+            <p class="error-campo" data-campo="titulo"></p>
+
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000"></textarea>
+            <p class="error-campo" data-campo="descripcion"></p>
+
+            <label for="prioridad">Prioridad *</label>
+            <select id="prioridad" name="prioridad" required>
+                <option value="BAJA">Baja</option>
+                <option value="MEDIA" selected>Media</option>
+                <option value="ALTA">Alta</option>
+            </select>
+            <p class="error-campo" data-campo="prioridad"></p>
+
+            <p id="error-form" class="error" role="alert" hidden></p>
+            <button type="submit">Crear incidencia</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

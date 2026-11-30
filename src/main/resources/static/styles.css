@@ -1,0 +1,46 @@
+:root {
+    --texto: #1f2933;
+    --suave: #52606d;
+    --borde: #d9e2ec;
+    --fondo: #f5f7fa;
+    --acento: #0b6e4f;
+    --error: #b42318;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+section { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1.5rem; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 0 0 .75rem; font-size: 1.2rem; }
+
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.cabecera label { display: flex; align-items: center; gap: .5rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--borde); }
+th { color: var(--suave); font-weight: 600; }
+@media (max-width: 640px) {
+    table { display: block; overflow-x: auto; }
+}
+
+.etiqueta { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.ALTA { background: #fde8e8; color: #9b1c1c; }
+.MEDIA, .EN_CURSO { background: #fef3c7; color: #8a4b08; }
+.BAJA { background: #e3f2ea; color: #0b6e4f; }
+.ABIERTA { background: #e0ecff; color: #1849a9; }
+.CERRADA { background: #eceff3; color: #3e4c59; }
+
+form { display: grid; gap: .35rem; max-width: 480px; }
+label { font-weight: 600; font-size: .9rem; }
+input, textarea, select { font: inherit; padding: .45rem .55rem; border: 1px solid #9aa5b1; border-radius: 6px; }
+input:focus, textarea:focus, select:focus, button:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+[aria-invalid="true"] { border-color: var(--error); }
+button { justify-self: start; margin-top: .5rem; padding: .55rem 1.1rem; font: inherit; font-weight: 600; color: #fff; background: var(--acento); border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: progress; }
+
+.error { color: var(--error); background: #fef3f2; border: 1px solid #fecdca; border-radius: 6px; padding: .6rem .8rem; }
+.error-campo { color: var(--error); font-size: .85rem; margin: 0 0 .4rem; min-height: 1em; }
+.aviso { color: var(--suave); }
