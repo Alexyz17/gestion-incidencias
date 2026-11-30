@@ -104,13 +104,14 @@ src/main/resources/
 
 ## Tests
 
-`./mvnw test` ejecuta 17 tests:
+`./mvnw test` ejecuta 18 tests:
 
 | Clase | Tipo | Qué cubre |
 | --- | --- | --- |
 | `IncidenciaServiceTest` | Unitario (JUnit 5 + Mockito) | Alta en `ABIERTA`; **una cerrada no cambia de estado** (comprobado: el test falla si se quita la regla); cambio válido; incidencia inexistente |
 | `IncidenciaControllerTest` | `@WebMvcTest` | 201 + `Location`, 400 con errores por campo, 400 por estado desconocido o numérico y por usuario inexistente, 404 y 409 (cerrada y cambio concurrente) con formato ProblemDetail |
 | `IncidenciaConcurrenciaTest` | `@SpringBootTest` | Si otra petición cierra la incidencia entre la lectura y el `UPDATE`, no se reabre |
+| `IncidenciaPersistenciaTest` | `@SpringBootTest` + MockMvc | El cambio de estado se guarda de verdad: `PATCH` y después `GET` en transacciones distintas (falla si se quita el `@Transactional` de `cambiarEstado`) |
 | `IncidenciaRepositoryTest` | `@DataJpaTest` | Filtro y orden contra el `schema.sql` real; el usuario llega cargado por el `JOIN FETCH` |
 | `GestionIncidenciasApplicationTests` | Arranque | El contexto arranca y Hibernate valida las entidades contra el esquema |
 
@@ -127,6 +128,6 @@ src/main/resources/
 
 Desarrollé el proyecto con **Claude Code** como asistente, bloque a bloque: esqueleto, base de datos, modelo y repositorios, servicio y tests, API, frontend y README.
 
-- **Mi papel**: dirigí el desarrollo bloque a bloque y elegí, entre alternativas con sus pros y contras, las decisiones principales: stack, acceso a datos, modelo SQL, DTOs, relación y carga del usuario, regla de las cerradas, formato de error, contrato de la API, tests adicionales, enfoque del frontend y estrategia de ramas. Cuestioné el cambio de Spring Boot 3 a 4 antes de aceptarlo y pedí una revisión final, de la que salieron las correcciones de la rama `fix/revision-final`.
+- **Mi papel**: dirigí el desarrollo bloque a bloque y elegí, entre alternativas con sus pros y contras, las decisiones principales: stack, acceso a datos, modelo SQL, DTOs, relación y carga del usuario, regla de las cerradas, formato de error, contrato de la API, tests adicionales, enfoque del frontend y estrategia de ramas. Cuestioné el cambio de Spring Boot 3 a 4 antes de aceptarlo y pedí una revisión final, de la que salieron las correcciones de la rama `fix/revision-final`. También diseñé `IncidenciaPersistenciaTest`, después de que la IA detectara que ningún test cubría que el cambio se guardara.
 - **Papel de la IA**: proponer y razonar las alternativas, escribir el código y este README siguiendo esas decisiones, y aportar detalles de implementación como `open-in-view`, la codificación UTF-8 del script o `AbortController`.
 - **Verificación**: la IA ejecutó los tests en cada bloque, comprobó que los de la regla de las cerradas y el `JOIN FETCH` fallan al quitarlos, hizo peticiones con `curl` y probó el frontend en Chrome headless (XSS, móvil, formulario y API caída). En la revisión final, los tests de los fallos corregidos se escribieron antes que la corrección.
