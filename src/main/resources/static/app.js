@@ -94,6 +94,7 @@ async function crearIncidencia(evento) {
             throw new Error(problema?.detail ?? `Error ${respuesta.status}`);
         }
         form.reset();
+        filtro.value = ''; // con un filtro activo, la nueva podría no verse
         await cargarIncidencias();
     } catch (e) {
         mostrar(errorForm, `No se ha podido crear la incidencia. ${textoDeError(e)}`);
