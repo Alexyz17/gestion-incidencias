@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de incidencias</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+    <h1>Gestión de incidencias</h1>
+
+    <section aria-labelledby="titulo-listado">
+        <div class="cabecera">
+            <h2 id="titulo-listado">Incidencias</h2>
+            <label>
+                Estado
+                <select id="filtro-estado">
+                    <option value="">Todos</option>
+                    <option value="ABIERTA">Abierta</option>
+                    <option value="EN_CURSO">En curso</option>
+                    <option value="CERRADA">Cerrada</option>
+                </select>
+            </label>
+        </div>
+
+        <p id="error-listado" class="error" role="alert" hidden></p>
+
+        <table>
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Título</th>
+                <th scope="col">Prioridad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Asignada a</th>
+                <th scope="col">Creada</th>
+            </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+        </table>
+        <p id="estado-listado" class="aviso" aria-live="polite"></p>
+    </section>
+
+</main>
+</body>
+</html>
