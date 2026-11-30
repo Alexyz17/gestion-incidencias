@@ -11,6 +11,8 @@ const filtro = document.getElementById('filtro-estado');
 const filas = document.getElementById('filas');
 const errorListado = document.getElementById('error-listado');
 const estadoListado = document.getElementById('estado-listado');
+const form = document.getElementById('form-incidencia');
+const errorForm = document.getElementById('error-form');
 
 let peticionEnCurso;
 
@@ -68,6 +70,49 @@ function etiqueta(valor) {
     return span;
 }
 
+async function crearIncidencia(evento) {
+    evento.preventDefault();
+    limpiarErroresForm();
+    if (!form.checkValidity()) {
+        form.querySelectorAll(':invalid').forEach(campo => marcarCampo(campo.name, campo.validationMessage));
+        return;
+    }
+
+    const datos = Object.fromEntries(new FormData(form));
+    const boton = form.querySelector('button');
+    boton.disabled = true;
+    try {
+        const respuesta = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...datos, descripcion: datos.descripcion.trim() || null })
+        });
+        if (!respuesta.ok) {
+            const problema = await leerProblema(respuesta);
+            // Errores por campo del 400 de la API (validación del servidor)
+            Object.entries(problema?.errores ?? {}).forEach(([campo, mensaje]) => marcarCampo(campo, mensaje));
+            throw new Error(problema?.detail ?? `Error ${respuesta.status}`);
+        }
+        form.reset();
+        await cargarIncidencias();
+    } catch (e) {
+        mostrar(errorForm, `No se ha podido crear la incidencia. ${textoDeError(e)}`);
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+function marcarCampo(nombre, mensaje) {
+    form.elements[nombre]?.setAttribute('aria-invalid', 'true');
+    const p = form.querySelector(`[data-campo="${nombre}"]`);
+    if (p) p.textContent = mensaje;
+}
+
+function limpiarErroresForm() {
+    mostrar(errorForm, '');
+    form.querySelectorAll('[aria-invalid]').forEach(campo => campo.removeAttribute('aria-invalid'));
+    form.querySelectorAll('.error-campo').forEach(p => { p.textContent = ''; });
+}
 
 /** Los errores de la API llegan como ProblemDetail: { title, status, detail, errores? } */
 async function leerProblema(respuesta) {
@@ -89,4 +134,5 @@ function mostrar(elemento, texto) {
 }
 
 filtro.addEventListener('change', cargarIncidencias);
+form.addEventListener('submit', crearIncidencia);
 cargarIncidencias();

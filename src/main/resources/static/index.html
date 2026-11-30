@@ -43,6 +43,29 @@
         <p id="estado-listado" class="aviso" aria-live="polite"></p>
     </section>
 
+    <section aria-labelledby="titulo-form">
+        <h2 id="titulo-form">Nueva incidencia</h2>
+        <form id="form-incidencia" novalidate>
+            <label for="titulo">Título *</label>
+            <input id="titulo" name="titulo" required maxlength="100" autocomplete="off">
+            <p class="error-campo" data-campo="titulo"></p>
+
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="3" maxlength="2000"></textarea>
+            <p class="error-campo" data-campo="descripcion"></p>
+
+            <label for="prioridad">Prioridad *</label>
+            <select id="prioridad" name="prioridad" required>
+                <option value="BAJA">Baja</option>
+                <option value="MEDIA" selected>Media</option>
+                <option value="ALTA">Alta</option>
+            </select>
+            <p class="error-campo" data-campo="prioridad"></p>
+
+            <p id="error-form" class="error" role="alert" hidden></p>
+            <button type="submit">Crear incidencia</button>
+        </form>
+    </section>
 </main>
 </body>
 </html>
