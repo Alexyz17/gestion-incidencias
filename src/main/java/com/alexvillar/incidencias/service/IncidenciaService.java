@@ -35,6 +35,12 @@ public class IncidenciaService {
                 .toList();
     }
 
+    public IncidenciaResponse obtener(Long id) {
+        return incidenciaRepository.findById(id)
+                .map(IncidenciaResponse::from)
+                .orElseThrow(() -> new IncidenciaNoEncontradaException(id));
+    }
+
     @Transactional
     public IncidenciaResponse crear(IncidenciaRequest request) {
         Usuario usuario = request.usuarioId() == null ? null
