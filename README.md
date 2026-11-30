@@ -7,8 +7,8 @@ Pequeña aplicación web para registrar y consultar incidencias técnicas de un 
 Solo hace falta **Java 17** (`JAVA_HOME` apuntando al JDK). Maven no es necesario: el proyecto incluye el Maven Wrapper.
 
 ```bash
-./mvnw spring-boot:run      # Windows: .mvnw.cmd spring-boot:run
-./mvnw test                 # Windows: .mvnw.cmd test
+./mvnw spring-boot:run      # Windows: .\mvnw.cmd spring-boot:run
+./mvnw test                 # Windows: .\mvnw.cmd test
 ```
 
 - Aplicación: <http://localhost:8080>
