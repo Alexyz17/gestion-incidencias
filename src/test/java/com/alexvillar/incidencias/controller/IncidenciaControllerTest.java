@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,6 +25,7 @@ import com.alexvillar.incidencias.dto.IncidenciaRequest;
 import com.alexvillar.incidencias.dto.IncidenciaResponse;
 import com.alexvillar.incidencias.exception.IncidenciaCerradaException;
 import com.alexvillar.incidencias.exception.IncidenciaNoEncontradaException;
+import com.alexvillar.incidencias.exception.UsuarioNoEncontradoException;
 import com.alexvillar.incidencias.model.Estado;
 import com.alexvillar.incidencias.model.Prioridad;
 import com.alexvillar.incidencias.service.IncidenciaService;
@@ -114,5 +116,40 @@ class IncidenciaControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Cuerpo no válido"));
+    }
+
+    @Test
+    void losEnumsNoAdmitenSuPosicionNumerica() throws Exception {
+        for (String valor : new String[] {"0", "\"0\""}) {
+            mvc.perform(patch("/api/incidencias/1/estado").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"estado\": " + valor + "}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("Cuerpo no válido"));
+        }
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void unCambioConcurrenteDevuelve409() throws Exception {
+        when(service.cambiarEstado(eq(1L), any())).thenThrow(new OptimisticLockingFailureException("versión"));
+
+        mvc.perform(patch("/api/incidencias/1/estado").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"estado": "EN_CURSO"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(header().string("Content-Type", PROBLEM_JSON));
+    }
+
+    @Test
+    void crearConUsuarioInexistenteDevuelve400() throws Exception {
+        when(service.crear(any())).thenThrow(new UsuarioNoEncontradoException(999L));
+
+        mvc.perform(post("/api/incidencias").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"titulo": "VPN caída", "prioridad": "ALTA", "usuarioId": 999}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("No existe el usuario 999"));
     }
 }
