@@ -97,7 +97,7 @@ src/main/resources/
 **Frontend**
 - **Servido por Spring desde `static/`**: mismo origen que la API, sin CORS ni un segundo servidor.
 - **El filtro llama a la API** (`?estado=`) en vez de filtrar en el navegador, y **cancela la petición anterior** con `AbortController` para que una respuesta lenta no pise a la más reciente.
-- **Filas pintadas con `createElement` + `textContent`**, nunca `innerHTML`, para que lo que escribe un usuario no se interprete como HTML (XSS). Lo comprobé creando una incidencia con título `<img src=x onerror=alert(1)>`.
+- **Filas pintadas con `createElement` + `textContent`**, nunca `innerHTML`, para que lo que escribe un usuario no se interprete como HTML (XSS). Comprobado creando una incidencia con título `<img src=x onerror=alert(1)>`.
 - **Errores visibles**: si la API falla o no responde, se muestra un mensaje en vez de dejar la tabla vacía. El formulario valida en el navegador y además pinta los errores por campo que devuelve el 400 del servidor.
 
 ## Tests
@@ -106,7 +106,7 @@ src/main/resources/
 
 | Clase | Tipo | Qué cubre |
 | --- | --- | --- |
-| `IncidenciaServiceTest` | Unitario (JUnit 5 + Mockito) | Alta en `ABIERTA`; **una cerrada no cambia de estado** (comprobé que el test falla si quito la regla); cambio válido; incidencia inexistente |
+| `IncidenciaServiceTest` | Unitario (JUnit 5 + Mockito) | Alta en `ABIERTA`; **una cerrada no cambia de estado** (comprobado: el test falla si se quita la regla); cambio válido; incidencia inexistente |
 | `IncidenciaControllerTest` | `@WebMvcTest` | 201 + `Location`, 400 con errores por campo, 400 por estado desconocido (query y cuerpo), 404 y 409 con formato ProblemDetail |
 | `IncidenciaRepositoryTest` | `@DataJpaTest` | Filtro y orden contra el `schema.sql` real; el usuario llega cargado por el `JOIN FETCH` |
 | `GestionIncidenciasApplicationTests` | Arranque | El contexto arranca y Hibernate valida las entidades contra el esquema |
@@ -125,7 +125,8 @@ src/main/resources/
 
 Desarrollé el proyecto con **Claude Code** como asistente, bloque a bloque: esqueleto, base de datos, modelo y repositorios, servicio y tests, API, frontend y README.
 
-- En cada bloque la IA me planteó las alternativas con sus pros y contras, y **yo elegí cada decisión** de las que aparecen arriba. También corregí el rumbo cuando hizo falta; por ejemplo, revisé con ella el cambio de Spring Boot 3 a 4.
-- **La IA escribió la mayor parte del código**, siguiendo esas decisiones, y yo lo revisé.
-- **La verificación** se hizo ejecutando los tests en cada paso, comprobando que el test de la regla falla si se quita la regla, haciendo peticiones reales con `curl` y revisando el frontend en el navegador (incluido el caso XSS y el ancho de móvil).
-- El historial de commits refleja ese avance por capas, en una rama `feature/gestion-incidencias` fusionada en `main`.
+- **Decisiones**: antes de cada bloque la IA me planteó alternativas con sus pros y contras y una recomendación, y yo elegí. Así se decidieron el stack, el acceso a datos, los enums, la FK, los índices, los DTOs, la regla de las cerradas, el formato de error, los tests adicionales y el enfoque del frontend.
+- **Detalles que propuso la IA al implementar**: desactivar `open-in-view`, fijar la codificación UTF-8 del script, `AbortController` en el filtro, los datos de ejemplo con subconsultas, los límites de longitud no especificados y `GET /{id}`. El paso de Spring Boot 3 a 4 también partió de ella y lo confirmé después.
+- **Código y README**: los escribió la IA siguiendo esas decisiones.
+- **Verificación**: también la ejecutó la IA: tests en cada bloque, pruebas de mutación (quitar la regla de las cerradas y el `JOIN FETCH` hace fallar sus tests), peticiones con `curl`, arranque desde un clon limpio y Chrome headless (XSS, ancho de móvil y mensaje de error con la API caída).
+- **Historial**: commits por capas en `feature/gestion-incidencias`, fusionada en `main` con `--no-ff`.
