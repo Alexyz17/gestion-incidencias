@@ -1,6 +1,7 @@
 package com.alexvillar.incidencias.model;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "incidencia")
@@ -40,6 +42,10 @@ public class Incidencia {
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
+    // Evita que dos cambios simultáneos se pisen (y que se reabra una recién cerrada)
+    @Version
+    private Long version;
+
     protected Incidencia() {
         // JPA
     }
@@ -51,7 +57,7 @@ public class Incidencia {
         this.prioridad = prioridad;
         this.usuario = usuario;
         this.estado = Estado.ABIERTA;
-        this.fechaCreacion = LocalDateTime.now();
+        this.fechaCreacion = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public Long getId() {

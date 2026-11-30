@@ -15,6 +15,7 @@ CREATE TABLE incidencia (
     estado         VARCHAR(10)   NOT NULL DEFAULT 'ABIERTA',
     fecha_creacion TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     usuario_id     BIGINT,
+    version        BIGINT        NOT NULL DEFAULT 0, -- bloqueo optimista
     CONSTRAINT ck_incidencia_titulo    CHECK (TRIM(titulo) <> ''),
     CONSTRAINT ck_incidencia_prioridad CHECK (prioridad IN ('BAJA', 'MEDIA', 'ALTA')),
     CONSTRAINT ck_incidencia_estado    CHECK (estado IN ('ABIERTA', 'EN_CURSO', 'CERRADA')),

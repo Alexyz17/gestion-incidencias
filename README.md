@@ -23,7 +23,7 @@ La base de datos es H2 en memoria: se crea al arrancar a partir de `schema.sql` 
 | `GET` | `/api/incidencias?estado=ABIERTA` | 200 con la lista, de la más reciente a la más antigua. `estado` es opcional; un valor desconocido da 400 |
 | `GET` | `/api/incidencias/{id}` | 200, o 404 si no existe |
 | `POST` | `/api/incidencias` | 201 con cabecera `Location` y la incidencia creada en estado `ABIERTA`; 400 si los datos no son válidos |
-| `PATCH` | `/api/incidencias/{id}/estado` | 200; 404 si no existe; 409 si está `CERRADA` |
+| `PATCH` | `/api/incidencias/{id}/estado` | 200; 404 si no existe; 409 si está `CERRADA` o si otra petición la ha modificado a la vez |
 
 ```bash
 curl -i -X POST localhost:8080/api/incidencias -H "Content-Type: application/json" \
@@ -81,11 +81,13 @@ src/main/resources/
 - **`@ManyToOne(fetch = LAZY)`** con usuario, porque por defecto es `EAGER`. El listado usa **una sola consulta con `LEFT JOIN FETCH`** para evitar el problema N+1 sin perder las incidencias sin asignar. `open-in-view` está desactivado para que no haya consultas fuera de la capa de servicio.
 - **El estado inicial `ABIERTA` y la fecha de creación los pone el constructor de `Incidencia`**: no se puede crear una incidencia en otro estado.
 - **La regla de las cerradas vive en el servicio** (`cambiarEstado`), que es donde el enunciado pide probarla. Al cambiar el estado no se llama a `save()`: la entidad está gestionada y Hibernate hace el `UPDATE` al confirmar la transacción.
+- **Bloqueo optimista con `@Version`**: sin él, dos `PATCH` simultáneos podían reabrir una incidencia recién cerrada, porque ambos la leían antes de cerrarse. Ahora el segundo recibe 409. Descarté el bloqueo pesimista porque los conflictos son raros y retendría la fila.
 
 **API REST**
 - **Errores con ProblemDetail**, el estándar HTTP que Spring trae de serie. Hay un único `@RestControllerAdvice` que hereda de `ResponseEntityExceptionHandler`, así que los errores de Spring MVC salen con el mismo formato que los míos. Los errores 500 no muestran la traza: se escriben en el log.
 - **`PATCH` con cuerpo JSON** `{"estado": ...}` y no con un parámetro de URL: se valida igual que el `POST` y permite añadir campos sin romper la API.
 - **`POST` devuelve 201 + `Location` + el cuerpo**. Añadí `GET /{id}` para que el `Location` apunte a un recurso real.
+- **Los enums no admiten su posición numérica** (`fail-on-numbers-for-enums`): por defecto Jackson convertía `{"estado": 0}` en `ABIERTA`, el mismo problema por el que descarté `ORDINAL` en la BD.
 
 **Decisiones sobre lo que el enunciado no especifica**
 - **Una incidencia `CERRADA` es final**: cualquier cambio de estado, incluido `CERRADA → CERRADA`, devuelve 409. Es una regla única y fácil de entender, y el cliente sabe que no ha cambiado nada.
@@ -102,18 +104,18 @@ src/main/resources/
 
 ## Tests
 
-`./mvnw test` ejecuta 13 tests:
+`./mvnw test` ejecuta 17 tests:
 
 | Clase | Tipo | Qué cubre |
 | --- | --- | --- |
 | `IncidenciaServiceTest` | Unitario (JUnit 5 + Mockito) | Alta en `ABIERTA`; **una cerrada no cambia de estado** (comprobado: el test falla si se quita la regla); cambio válido; incidencia inexistente |
-| `IncidenciaControllerTest` | `@WebMvcTest` | 201 + `Location`, 400 con errores por campo, 400 por estado desconocido (query y cuerpo), 404 y 409 con formato ProblemDetail |
+| `IncidenciaControllerTest` | `@WebMvcTest` | 201 + `Location`, 400 con errores por campo, 400 por estado desconocido o numérico y por usuario inexistente, 404 y 409 (cerrada y cambio concurrente) con formato ProblemDetail |
+| `IncidenciaConcurrenciaTest` | `@SpringBootTest` | Si otra petición cierra la incidencia entre la lectura y el `UPDATE`, no se reabre |
 | `IncidenciaRepositoryTest` | `@DataJpaTest` | Filtro y orden contra el `schema.sql` real; el usuario llega cargado por el `JOIN FETCH` |
 | `GestionIncidenciasApplicationTests` | Arranque | El contexto arranca y Hibernate valida las entidades contra el esquema |
 
 ## Pendiente y qué mejoraría con más tiempo
 
-- **Concurrencia**: dos `PATCH` simultáneos sobre la misma incidencia pueden pisarse. Lo resolvería con bloqueo optimista (`@Version`) y un 409 si la versión no coincide.
 - **Migraciones con Flyway** en lugar de `schema.sql`, y una BD real (PostgreSQL) con Testcontainers en los tests de integración.
 - **Paginación** en el listado (`Pageable`), necesaria en cuanto haya muchas incidencias.
 - **Endpoint de usuarios** para poder asignar una incidencia desde el formulario y cambiar su estado desde la tabla.
@@ -125,8 +127,6 @@ src/main/resources/
 
 Desarrollé el proyecto con **Claude Code** como asistente, bloque a bloque: esqueleto, base de datos, modelo y repositorios, servicio y tests, API, frontend y README.
 
-- **Decisiones**: antes de cada bloque la IA me planteó alternativas con sus pros y contras y una recomendación, y yo elegí. Así se decidieron el stack, el acceso a datos, los enums, la FK, los índices, los DTOs, la regla de las cerradas, el formato de error, los tests adicionales y el enfoque del frontend.
-- **Detalles que propuso la IA al implementar**: desactivar `open-in-view`, fijar la codificación UTF-8 del script, `AbortController` en el filtro, los datos de ejemplo con subconsultas, los límites de longitud no especificados y `GET /{id}`. El paso de Spring Boot 3 a 4 también partió de ella y lo confirmé después.
-- **Código y README**: los escribió la IA siguiendo esas decisiones.
-- **Verificación**: también la ejecutó la IA: tests en cada bloque, pruebas de mutación (quitar la regla de las cerradas y el `JOIN FETCH` hace fallar sus tests), peticiones con `curl`, arranque desde un clon limpio y Chrome headless (XSS, ancho de móvil y mensaje de error con la API caída).
-- **Historial**: commits por capas en `feature/gestion-incidencias`, fusionada en `main` con `--no-ff`.
+- **Mi papel**: dirigí el desarrollo bloque a bloque y elegí, entre alternativas con sus pros y contras, las decisiones principales: stack, acceso a datos, modelo SQL, DTOs, relación y carga del usuario, regla de las cerradas, formato de error, contrato de la API, tests adicionales, enfoque del frontend y estrategia de ramas. Cuestioné el cambio de Spring Boot 3 a 4 antes de aceptarlo y pedí una revisión final, de la que salieron las correcciones de la rama `fix/revision-final`.
+- **Papel de la IA**: proponer y razonar las alternativas, escribir el código y este README siguiendo esas decisiones, y aportar detalles de implementación como `open-in-view`, la codificación UTF-8 del script o `AbortController`.
+- **Verificación**: la IA ejecutó los tests en cada bloque, comprobó que los de la regla de las cerradas y el `JOIN FETCH` fallan al quitarlos, hizo peticiones con `curl` y probó el frontend en Chrome headless (XSS, móvil, formulario y API caída). En la revisión final, los tests de los fallos corregidos se escribieron antes que la corrección.

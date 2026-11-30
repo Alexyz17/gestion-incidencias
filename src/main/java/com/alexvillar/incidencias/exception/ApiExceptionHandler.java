@@ -7,6 +7,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -43,6 +44,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(UsuarioNoEncontradoException.class)
     ProblemDetail usuarioNoEncontrado(UsuarioNoEncontradoException ex) {
         return problema(HttpStatus.BAD_REQUEST, "Datos no válidos", ex.getMessage());
+    }
+
+    // @Version: otra petición la modificó entre la lectura y el UPDATE
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail cambioConcurrente(OptimisticLockingFailureException ex) {
+        return problema(HttpStatus.CONFLICT, "Cambio concurrente",
+                "Otra petición ha modificado la incidencia. Vuelve a cargarla e inténtalo de nuevo");
     }
 
     @ExceptionHandler(Exception.class)

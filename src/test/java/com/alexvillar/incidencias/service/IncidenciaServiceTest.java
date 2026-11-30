@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,8 @@ class IncidenciaServiceTest {
 
         assertThat(creada.estado()).isEqualTo(Estado.ABIERTA);
         assertThat(creada.fechaCreacion()).isNotNull();
+        // TIMESTAMP guarda microsegundos: con más precisión, el POST y el GET devolverían fechas distintas
+        assertThat(creada.fechaCreacion()).isEqualTo(creada.fechaCreacion().truncatedTo(ChronoUnit.MICROS));
         assertThat(creada.usuario()).isNull();
         verifyNoInteractions(usuarioRepository);
     }
